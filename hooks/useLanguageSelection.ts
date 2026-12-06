@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Language } from '../types';
 import { storageService } from '../src/services/storageService';
+import { defaultLanguage as configuredDefaultLanguage } from '../src/services/tourDiscovery';
 
 export interface UseLanguageSelectionProps {
   languages: Language[] | null;
@@ -14,7 +15,8 @@ export interface UseLanguageSelectionProps {
  * 1. URL parameter (?lang=es) - highest priority, for venue QR codes
  * 2. Saved user preference
  * 3. Browser/device language
- * 4. English fallback
+ * 4. The deployment's configured default language (metadata.json's
+ *    `defaultLanguage`, resolved by tourDiscovery.ts)
  * 5. First available language
  */
 export const useLanguageSelection = ({
@@ -65,9 +67,9 @@ export const useLanguageSelection = ({
         }
       }
 
-      // 4. Fall back to English
+      // 4. Fall back to the deployment's configured default language
       if (!languageToUse) {
-        languageToUse = languages.find(l => l.code === 'en');
+        languageToUse = languages.find(l => l.code === configuredDefaultLanguage);
       }
 
       // 5. Fall back to first available language

@@ -111,19 +111,22 @@ function rebuildLanguages(): void {
     const builtIn = allTranslations[code];
     const override = uiOverrides[code];
 
-    if (builtIn || override) {
-      // A language with no built-in locale still gets a usable interface:
-      // English text, which the override then replaces string by string. That
-      // beats the old behaviour of dropping the language from the switcher,
-      // and gives whoever is translating a sensible starting point rather than
-      // a blank screen.
-      const base = builtIn ?? allTranslations[defaultLanguage];
-      supported[code as LanguageCode] = override ? deepMerge(base, override) : base;
-    } else {
+    // A language with no built-in locale still gets a usable interface: the
+    // default language's text, which an override then replaces string by
+    // string. That beats the old behaviour of dropping the language from the
+    // switcher (and crashing every screen that reads `useTranslation()`), and
+    // gives whoever is translating a sensible starting point rather than a
+    // blank screen. This applies whether or not an override exists — an
+    // override alone, with no built-in locale and no fallback, left `base`
+    // undefined and `supported[code]` unset.
+    const base = builtIn ?? allTranslations[defaultLanguage];
+    supported[code as LanguageCode] = override ? deepMerge(base, override) : base;
+
+    if (!builtIn) {
       console.warn(
         `[Languages] Tour uses language "${code}" but no UI translation exists. ` +
-        `UI will fall back to "${defaultLanguage}". Add src/data/ui/${code}.json ` +
-        `(or use the editor) to translate the interface.`
+        `UI will fall back to "${defaultLanguage}"${override ? ' (merged with the override)' : ''}. ` +
+        `Add src/data/ui/${code}.json (or use the editor) to translate the interface.`
       );
     }
   }

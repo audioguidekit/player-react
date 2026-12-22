@@ -47,6 +47,17 @@ Used when the user's browser language is unavailable or no preference is saved.
 
 > If step 5 is skipped, the language code is used as the display name with a generic flag. If step 6 is skipped, the UI falls back to the default language.
 
+### Send a translator directly to a stop
+
+To review a translated stop before printing labels, share a player URL with both `stop` (the stop's JSON `id`) and `lang` (the language code). For example, the bundled Barcelona tour uses stop `2` for the same tower in both editions:
+
+| Path on your player | Card to look for |
+| --- | --- |
+| `/tour/barcelona?stop=2&lang=en` | The Urquinaona Tower |
+| `/tour/barcelona?stop=2&lang=de` | Der Urquinaona-Turm |
+
+Open each link in a new tab. The player scrolls to the card without starting playback, so the reviewer can check the title first and press Play when ready to hear the recording. Include the language in each link because opening a supported `lang` value also saves it as the visitor's preference.
+
 ## Language metadata
 
 Display name, flag, and country code are defined in `src/services/tourDiscovery.ts`:
